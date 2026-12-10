@@ -31,6 +31,9 @@ class AdminUsersRepository {
   Future<AdminUserDetail> setActive(String id, bool active) =>
       _api.setActive(id, active);
 
+  Future<AdminUserDetail> setRoomFinder(String id, bool enabled) =>
+      _api.setRoomFinder(id, enabled);
+
   Future<AdminUserDetail> setSuspended(String id, bool suspended, {String? reason}) =>
       _api.setSuspended(id, suspended, reason: reason);
 }

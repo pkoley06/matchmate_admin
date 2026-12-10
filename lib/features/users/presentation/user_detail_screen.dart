@@ -267,6 +267,16 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     );
   }
 
+  Future<void> _toggleRoomFinder() async {
+    final user = _user;
+    if (user == null) return;
+    final turnOn = user.isLookingForRoom != true;
+    await _apply(
+      () => _repo.setRoomFinder(user.id, turnOn),
+      turnOn ? 'Room Finder Mode turned on' : 'Room Finder Mode turned off',
+    );
+  }
+
   Future<void> _addRoom() async {
     final user = _user;
     if (user == null) return;
@@ -620,6 +630,20 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
                 ),
               // A deleted account is terminal; only ACTIVE <-> DISABLED
               // can be toggled.
+              if (!deleted)
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _toggleRoomFinder,
+                  icon: Icon(
+                    user.isLookingForRoom == true
+                        ? Icons.toggle_on_outlined
+                        : Icons.toggle_off_outlined,
+                  ),
+                  label: Text(
+                    user.isLookingForRoom == true
+                        ? 'Turn off Room Finder'
+                        : 'Turn on Room Finder',
+                  ),
+                ),
               if (!deleted)
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _toggleActive,

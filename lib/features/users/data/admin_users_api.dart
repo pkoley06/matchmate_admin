@@ -89,6 +89,19 @@ class AdminUsersApi {
     }
   }
 
+  /// PATCH /api/v1/admin/users/{id}/room-finder
+  Future<AdminUserDetail> setRoomFinder(String id, bool enabled) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/api/v1/admin/users/$id/room-finder',
+        data: {'enabled': enabled},
+      );
+      return AdminUserDetail.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   /// PATCH /api/v1/admin/users/{id}/suspend
   Future<AdminUserDetail> setSuspended(String id, bool suspended, {String? reason}) async {
     try {
