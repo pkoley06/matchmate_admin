@@ -9,6 +9,7 @@ import '../features/auth/presentation/admin_splash_screen.dart';
 import '../features/blocks/presentation/blocks_screen.dart';
 import '../features/branding/presentation/branding_screen.dart';
 import '../features/comments/presentation/comments_screen.dart';
+import '../features/deletions/presentation/deletions_screen.dart';
 import '../features/community/presentation/admin_community_screen.dart';
 import '../features/community/presentation/community_post_screen.dart';
 import '../features/dashboard/presentation/overview_screen.dart';
@@ -33,6 +34,7 @@ abstract final class Routes {
   static const branding = '/branding';
   static const questionnaire = '/questionnaire';
   static const announcements = '/announcements';
+  static const deletions = '/deletions';
 
   /// One listing's page: photos, details, comments, edit.
   static String room(String id) => '$rooms/$id';
@@ -122,6 +124,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           _branch(Routes.announcements, (_, _) => const AnnouncementsScreen()),
           _branch(Routes.questionnaire, (_, _) => const QuestionnaireScreen()),
           _branch(Routes.branding, (_, _) => const BrandingScreen()),
+          _branch(Routes.deletions, (_, _) => const DeletionsScreen()),
         ],
       ),
     ],

@@ -95,6 +95,12 @@ const adminDestinations = <AdminDestination>[
     icon: Icons.palette_outlined,
     activeIcon: Icons.palette_rounded,
   ),
+  AdminDestination(
+    branch: 10,
+    label: 'Deletions',
+    icon: Icons.person_off_outlined,
+    activeIcon: Icons.person_off_rounded,
+  ),
 ];
 
 class AdminShell extends ConsumerStatefulWidget {
