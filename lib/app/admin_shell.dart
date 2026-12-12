@@ -101,6 +101,13 @@ const adminDestinations = <AdminDestination>[
     icon: Icons.person_off_outlined,
     activeIcon: Icons.person_off_rounded,
   ),
+  AdminDestination(
+    branch: 11,
+    label: 'Chats',
+    icon: Icons.chat_bubble_outline_rounded,
+    activeIcon: Icons.chat_bubble_rounded,
+    group: 'MESSAGES',
+  ),
 ];
 
 class AdminShell extends ConsumerStatefulWidget {
