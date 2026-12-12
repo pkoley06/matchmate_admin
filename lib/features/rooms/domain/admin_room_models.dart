@@ -4,7 +4,8 @@ enum AdminGenderPreference {
   male('MALE', 'Male only'),
   female('FEMALE', 'Female only'),
   nonBinary('NON_BINARY', 'Non-binary'),
-  other('OTHER', 'Other');
+  other('OTHER', 'Other'),
+  family('FAMILY', 'Family');
 
   const AdminGenderPreference(this.apiValue, this.label);
   final String apiValue;
