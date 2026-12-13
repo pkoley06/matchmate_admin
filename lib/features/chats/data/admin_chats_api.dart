@@ -60,11 +60,19 @@ class AdminChatsApi {
     required String content,
     bool all = false,
     List<String> userIds = const [],
+    String? actionRoute,
+    String? actionLabel,
   }) async {
     try {
       final r = await _dio.post<Map<String, dynamic>>(
         '$_base/team',
-        data: {'content': content, 'all': all, 'userIds': userIds},
+        data: {
+          'content': content,
+          'all': all,
+          'userIds': userIds,
+          'actionRoute': ?actionRoute,
+          'actionLabel': ?actionLabel,
+        },
       );
       return (r.data?['recipients'] as num?)?.toInt() ?? 0;
     } on DioException catch (e) {

@@ -87,6 +87,8 @@ class AdminChatMessage {
     this.isEdited = false,
     this.isDeleted = false,
     this.revisions = const [],
+    this.actionRoute,
+    this.actionLabel,
   });
 
   final String id;
@@ -100,6 +102,10 @@ class AdminChatMessage {
   final bool isDeleted;
   final List<AdminChatRevision> revisions;
 
+  /// A Team message's button.
+  final String? actionRoute;
+  final String? actionLabel;
+
   factory AdminChatMessage.fromJson(Map<String, dynamic> j) => AdminChatMessage(
     id: j['id'] as String,
     senderId: j['senderId'] as String,
@@ -111,6 +117,8 @@ class AdminChatMessage {
     sentAt: DateTime.tryParse(j['sentAt'] as String? ?? ''),
     isEdited: j['isEdited'] as bool? ?? false,
     isDeleted: j['isDeleted'] as bool? ?? false,
+    actionRoute: j['actionRoute'] as String?,
+    actionLabel: j['actionLabel'] as String?,
     revisions: (j['revisions'] as List<dynamic>? ?? const [])
         .map((e) => AdminChatRevision.fromJson(e as Map<String, dynamic>))
         .toList(),

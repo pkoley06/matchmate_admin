@@ -20,13 +20,25 @@ class CommentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DefaultTabController(
+    return DefaultTabController(
       length: 2,
       child: AdminPage(
+        actions: [
+          Consumer(
+            builder: (context, ref, _) => IconButton(
+              tooltip: 'Refresh',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: () {
+                ref.read(commentsControllerProvider.notifier).load();
+                ref.invalidate(communityCommentsPageProvider);
+              },
+            ),
+          ),
+        ],
         title: 'Comments',
         subtitle: 'Newest first. Open a room or post to see the whole thread.',
         scrollable: false,
-        child: Column(
+        child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TabBar(

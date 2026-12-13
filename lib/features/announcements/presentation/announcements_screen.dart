@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/widgets/destination_field.dart';
 import '../../../core/uploads/admin_upload_api.dart';
 import '../../../core/widgets/admin_ui.dart';
 import '../../users/domain/admin_user_models.dart';
 import '../domain/admin_announcement_models.dart';
 import 'announcements_controller.dart';
+import 'widgets/release_update_dialog.dart';
 import 'widgets/user_selection_dialog.dart';
 
 class AnnouncementsScreen extends ConsumerStatefulWidget {
@@ -289,6 +291,14 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
       subtitle:
           'Festive greetings, events and app updates, sent as notifications',
       actions: [
+        FilledButton.icon(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => const ReleaseUpdateDialog(),
+          ),
+          icon: const Icon(Icons.system_update_rounded, size: 18),
+          label: const Text('Release app update'),
+        ),
         OutlinedButton.icon(
           icon: const Icon(Icons.refresh_rounded, size: 18),
           label: const Text('Refresh list'),
@@ -675,45 +685,11 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
                     ],
                     const SizedBox(height: 16),
 
-                    // Route
-                    TextFormField(
+                    // Where a tap on the notification goes.
+                    DestinationField(
                       controller: _routeController,
-                      decoration: const InputDecoration(
-                        labelText: 'Deep-Link Route or URL (Optional)',
-                        hintText: 'e.g. https://play.google.com/store/apps/details?id=com.mateeazy.app or /home',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.link_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        ActionChip(
-                          avatar: const Icon(Icons.shop_outlined, size: 16),
-                          label: const Text('Play Store Link'),
-                          onPressed: () => setState(
-                            () => _routeController.text = 'https://play.google.com/store/apps/details?id=com.mateeazy.app',
-                          ),
-                        ),
-                        ActionChip(
-                          avatar: const Icon(Icons.home_outlined, size: 16),
-                          label: const Text('/home'),
-                          onPressed: () =>
-                              setState(() => _routeController.text = '/home'),
-                        ),
-                        ActionChip(
-                          avatar: const Icon(
-                            Icons.notifications_outlined,
-                            size: 16,
-                          ),
-                          label: const Text('/notifications'),
-                          onPressed: () => setState(
-                            () => _routeController.text = '/notifications',
-                          ),
-                        ),
-                      ],
+                      label: 'When tapped, open',
+                      noneName: 'Discover (default)',
                     ),
                     const SizedBox(height: 24),
 

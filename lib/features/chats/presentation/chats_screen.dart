@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/admin_detail_widgets.dart';
 import '../../../core/widgets/admin_image.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/destination_field.dart';
 import '../../announcements/presentation/widgets/user_selection_dialog.dart';
 import '../../users/domain/admin_user_models.dart';
 import '../data/admin_chats_api.dart';
@@ -17,8 +18,22 @@ String _when(DateTime? t) {
 }
 
 /// Every conversation (security log) and the MateEazy Team inbox.
-class ChatsScreen extends StatelessWidget {
+class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
+
+  @override
+  State<ChatsScreen> createState() => _ChatsScreenState();
+}
+
+class _ChatsScreenState extends State<ChatsScreen> {
+  /// Bumped by the refresh button; both lists reload when it changes.
+  final _refresh = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    _refresh.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,19 +46,24 @@ class ChatsScreen extends StatelessWidget {
             'it, including text a sender later edited or deleted.',
         scrollable: false,
         actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () => _refresh.value++,
+          ),
           FilledButton.icon(
             onPressed: () => showDialog<void>(
               context: context,
-              builder: (_) => const _ComposeTeamDialog(),
+              builder: (_) => const ComposeTeamDialog(),
             ),
             icon: const Icon(Icons.campaign_rounded),
             label: const Text('Message as MateEazy Team'),
           ),
         ],
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TabBar(
+            const TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               tabs: [
@@ -51,10 +71,13 @@ class ChatsScreen extends StatelessWidget {
                 Tab(text: 'MateEazy Team'),
               ],
             ),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
             Expanded(
               child: TabBarView(
-                children: [_ChatList(team: false), _ChatList(team: true)],
+                children: [
+                  _ChatList(team: false, refresh: _refresh),
+                  _ChatList(team: true, refresh: _refresh),
+                ],
               ),
             ),
           ],
@@ -65,9 +88,10 @@ class ChatsScreen extends StatelessWidget {
 }
 
 class _ChatList extends ConsumerStatefulWidget {
-  const _ChatList({required this.team});
+  const _ChatList({required this.team, required this.refresh});
 
   final bool team;
+  final ValueNotifier<int> refresh;
 
   @override
   ConsumerState<_ChatList> createState() => _ChatListState();
@@ -87,7 +111,14 @@ class _ChatListState extends ConsumerState<_ChatList>
   @override
   void initState() {
     super.initState();
+    widget.refresh.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    widget.refresh.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load({String? search, int? page}) async {
@@ -415,6 +446,11 @@ class _MessageTile extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(body),
+          if (m.actionRoute != null)
+            Text(
+              'Button: ${m.actionLabel} → ${m.actionRoute}',
+              style: TextStyle(fontSize: 12, color: muted),
+            ),
           for (final r in m.revisions)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -435,22 +471,29 @@ class _MessageTile extends StatelessWidget {
   }
 }
 
-class _ComposeTeamDialog extends ConsumerStatefulWidget {
-  const _ComposeTeamDialog();
+class ComposeTeamDialog extends ConsumerStatefulWidget {
+  const ComposeTeamDialog({super.key, this.initialUsers = const []});
+
+  /// Pre-chosen recipients; empty starts on "Everyone".
+  final List<AdminUserSummary> initialUsers;
 
   @override
-  ConsumerState<_ComposeTeamDialog> createState() => _ComposeTeamDialogState();
+  ConsumerState<ComposeTeamDialog> createState() => ComposeTeamDialogState();
 }
 
-class _ComposeTeamDialogState extends ConsumerState<_ComposeTeamDialog> {
+class ComposeTeamDialogState extends ConsumerState<ComposeTeamDialog> {
   final _text = TextEditingController();
-  bool _everyone = true;
-  List<AdminUserSummary> _picked = [];
+  final _route = TextEditingController();
+  final _button = TextEditingController();
+  late bool _everyone = widget.initialUsers.isEmpty;
+  late List<AdminUserSummary> _picked = [...widget.initialUsers];
   bool _sending = false;
 
   @override
   void dispose() {
     _text.dispose();
+    _route.dispose();
+    _button.dispose();
     super.dispose();
   }
 
@@ -460,6 +503,18 @@ class _ComposeTeamDialogState extends ConsumerState<_ComposeTeamDialog> {
       builder: (_) => UserSelectionDialog(initiallySelected: _picked),
     );
     if (result != null && mounted) setState(() => _picked = result);
+  }
+
+  /// A ready-made nudge towards listing a room; the admin can edit it.
+  void _inviteToList() {
+    final create = appDestinations.first;
+    setState(() {
+      _text.text =
+          'Hey! If you are looking for a roommate, create your room with '
+          'beautiful photos and videos.';
+      _route.text = create.route;
+      _button.text = create.button;
+    });
   }
 
   bool get _ready =>
@@ -485,6 +540,10 @@ class _ComposeTeamDialogState extends ConsumerState<_ComposeTeamDialog> {
             content: _text.text.trim(),
             all: _everyone,
             userIds: [for (final u in _picked) u.id],
+            actionRoute: _route.text.trim().isEmpty ? null : _route.text.trim(),
+            actionLabel: _button.text.trim().isEmpty
+                ? null
+                : _button.text.trim(),
           );
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -506,40 +565,71 @@ class _ComposeTeamDialogState extends ConsumerState<_ComposeTeamDialog> {
       title: const Text('Message as MateEazy Team'),
       content: SizedBox(
         width: 480,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: true, label: Text('Everyone')),
-                ButtonSegment(value: false, label: Text('Chosen people')),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: true, label: Text('Everyone')),
+                  ButtonSegment(value: false, label: Text('Chosen people')),
+                ],
+                selected: {_everyone},
+                onSelectionChanged: (s) => setState(() => _everyone = s.first),
+              ),
+              if (!_everyone) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _pick,
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: Text(
+                    _picked.isEmpty
+                        ? 'Choose people'
+                        : '${_picked.length} chosen · change',
+                  ),
+                ),
               ],
-              selected: {_everyone},
-              onSelectionChanged: (s) => setState(() => _everyone = s.first),
-            ),
-            if (!_everyone) ...[
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _pick,
-                icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: Text(
-                  _picked.isEmpty
-                      ? 'Choose people'
-                      : '${_picked.length} chosen · change',
+              ActionChip(
+                avatar: const Icon(Icons.add_home_outlined, size: 16),
+                label: const Text('Invite to list a room'),
+                onPressed: _inviteToList,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _text,
+                minLines: 4,
+                maxLines: 8,
+                maxLength: 2000,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  hintText: 'Write your message',
                 ),
               ),
+              const SizedBox(height: 8),
+              DestinationField(
+                controller: _route,
+                label: 'Button under the message opens',
+                noneName: 'No button',
+                onPicked: (d) => _button.text = d?.button ?? '',
+              ),
+              const SizedBox(height: 8),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _route,
+                builder: (context, route, _) => route.text.trim().isEmpty
+                    ? const SizedBox.shrink()
+                    : TextField(
+                        controller: _button,
+                        maxLength: 40,
+                        decoration: const InputDecoration(
+                          labelText: 'Button text',
+                          hintText: 'Open',
+                        ),
+                      ),
+              ),
             ],
-            const SizedBox(height: 12),
-            TextField(
-              controller: _text,
-              minLines: 4,
-              maxLines: 8,
-              maxLength: 2000,
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(hintText: 'Write your message'),
-            ),
-          ],
+          ),
         ),
       ),
       actions: [

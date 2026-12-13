@@ -14,6 +14,21 @@ class AdminUsersApi {
 
   final Dio _dio;
 
+  /// Online now or seen within [days] days.
+  Future<List<AdminUserSummary>> active(int days) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        '/api/v1/admin/users/active',
+        queryParameters: {'days': days},
+      );
+      return (response.data ?? const [])
+          .map((e) => AdminUserSummary.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   /// GET /api/v1/admin/users
   Future<AdminUserPage> getUsers({
     String? search,
@@ -103,7 +118,11 @@ class AdminUsersApi {
   }
 
   /// PATCH /api/v1/admin/users/{id}/suspend
-  Future<AdminUserDetail> setSuspended(String id, bool suspended, {String? reason}) async {
+  Future<AdminUserDetail> setSuspended(
+    String id,
+    bool suspended, {
+    String? reason,
+  }) async {
     try {
       final payload = <String, dynamic>{'suspended': suspended};
       if (reason != null) {

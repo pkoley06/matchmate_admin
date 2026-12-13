@@ -1,3 +1,7 @@
+import 'admin_user_activity.dart';
+
+export 'admin_user_activity.dart';
+
 /// Mirrors backend `AccountStatus`.
 enum AdminAccountStatus {
   active('ACTIVE', 'Active'),
@@ -62,6 +66,7 @@ class AdminUserSummary {
     this.suspendedReason,
     required this.onboardingCompleted,
     this.createdAt,
+    this.activity,
   });
 
   final String id;
@@ -79,6 +84,7 @@ class AdminUserSummary {
   final String? suspendedReason;
   final bool onboardingCompleted;
   final DateTime? createdAt;
+  final AdminUserActivity? activity;
 
   AdminUserSummary copyWith({
     bool? isActive,
@@ -86,26 +92,26 @@ class AdminUserSummary {
     bool? isSuspended,
     String? suspendedReason,
     bool clearSuspendedReason = false,
-  }) =>
-      AdminUserSummary(
-        id: id,
-        fullName: fullName,
-        avatarUrl: avatarUrl,
-        gender: gender,
-        age: age,
-        lastKnownLocality: lastKnownLocality,
-        primaryAuthProvider: primaryAuthProvider,
-        email: email,
-        phoneNumber: phoneNumber,
-        isActive: isActive ?? this.isActive,
-        accountStatus: accountStatus ?? this.accountStatus,
-        isSuspended: isSuspended ?? this.isSuspended,
-        suspendedReason: clearSuspendedReason
-            ? null
-            : (suspendedReason ?? this.suspendedReason),
-        onboardingCompleted: onboardingCompleted,
-        createdAt: createdAt,
-      );
+  }) => AdminUserSummary(
+    id: id,
+    fullName: fullName,
+    avatarUrl: avatarUrl,
+    gender: gender,
+    age: age,
+    lastKnownLocality: lastKnownLocality,
+    primaryAuthProvider: primaryAuthProvider,
+    email: email,
+    phoneNumber: phoneNumber,
+    isActive: isActive ?? this.isActive,
+    accountStatus: accountStatus ?? this.accountStatus,
+    isSuspended: isSuspended ?? this.isSuspended,
+    suspendedReason: clearSuspendedReason
+        ? null
+        : (suspendedReason ?? this.suspendedReason),
+    onboardingCompleted: onboardingCompleted,
+    createdAt: createdAt,
+    activity: activity,
+  );
 
   factory AdminUserSummary.fromJson(Map<String, dynamic> json) {
     final isActive = json['isActive'] as bool? ?? true;
@@ -127,6 +133,7 @@ class AdminUserSummary {
       isSuspended: json['isSuspended'] as bool? ?? false,
       suspendedReason: json['suspendedReason'] as String?,
       onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
+      activity: AdminUserActivity.fromJson(json['activity']),
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'] as String)
           : null,
@@ -142,7 +149,9 @@ String? adminSignInIdentifier({String? email, String? phoneNumber}) {
 }
 
 class AdminUserDetail {
+  final AdminUserActivity? activity;
   const AdminUserDetail({
+    this.activity,
     required this.id,
     required this.fullName,
     this.gender,
@@ -208,6 +217,7 @@ class AdminUserDetail {
     final isActive = json['isActive'] as bool? ?? true;
     final prefs = json['notificationPreferences'];
     return AdminUserDetail(
+      activity: AdminUserActivity.fromJson(json['activity']),
       id: json['id'] as String,
       fullName: (json['fullName'] as String?) ?? '',
       gender: json['gender'] as String?,
@@ -269,24 +279,24 @@ class AdminUserPage {
   final bool isLast;
 
   AdminUserPage copyWith({List<AdminUserSummary>? content}) => AdminUserPage(
-        content: content ?? this.content,
-        page: page,
-        size: size,
-        totalElements: totalElements,
-        totalPages: totalPages,
-        isLast: isLast,
-      );
+    content: content ?? this.content,
+    page: page,
+    size: size,
+    totalElements: totalElements,
+    totalPages: totalPages,
+    isLast: isLast,
+  );
 
   factory AdminUserPage.fromJson(Map<String, dynamic> json) => AdminUserPage(
-        content: (json['content'] as List<dynamic>? ?? [])
-            .map((e) => AdminUserSummary.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        page: (json['page'] as num?)?.toInt() ?? 0,
-        size: (json['size'] as num?)?.toInt() ?? 20,
-        totalElements: (json['totalElements'] as num?)?.toInt() ?? 0,
-        totalPages: (json['totalPages'] as num?)?.toInt() ?? 0,
-        isLast: (json['isLast'] ?? json['last']) as bool? ?? true,
-      );
+    content: (json['content'] as List<dynamic>? ?? [])
+        .map((e) => AdminUserSummary.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    page: (json['page'] as num?)?.toInt() ?? 0,
+    size: (json['size'] as num?)?.toInt() ?? 20,
+    totalElements: (json['totalElements'] as num?)?.toInt() ?? 0,
+    totalPages: (json['totalPages'] as num?)?.toInt() ?? 0,
+    isLast: (json['isLast'] ?? json['last']) as bool? ?? true,
+  );
 }
 
 class AdminUserCreateRequest {
@@ -321,20 +331,20 @@ class AdminUserCreateRequest {
   final String? guestTolerance;
 
   Map<String, dynamic> toJson() => {
-        'fullName': fullName,
-        'gender': gender,
-        'dateOfBirth': dateOfBirth,
-        if (avatarUrl != null) 'avatarUrl': avatarUrl,
-        if (occupationCategory != null) 'occupationCategory': occupationCategory,
-        if (occupationTitle != null) 'occupationTitle': occupationTitle,
-        if (bio != null) 'bio': bio,
-        if (lastKnownLocality != null) 'lastKnownLocality': lastKnownLocality,
-        if (smokingHabit != null) 'smokingHabit': smokingHabit,
-        if (dietaryPreference != null) 'dietaryPreference': dietaryPreference,
-        if (sleepSchedule != null) 'sleepSchedule': sleepSchedule,
-        if (cleanlinessLevel != null) 'cleanlinessLevel': cleanlinessLevel,
-        if (guestTolerance != null) 'guestTolerance': guestTolerance,
-      };
+    'fullName': fullName,
+    'gender': gender,
+    'dateOfBirth': dateOfBirth,
+    if (avatarUrl != null) 'avatarUrl': avatarUrl,
+    if (occupationCategory != null) 'occupationCategory': occupationCategory,
+    if (occupationTitle != null) 'occupationTitle': occupationTitle,
+    if (bio != null) 'bio': bio,
+    if (lastKnownLocality != null) 'lastKnownLocality': lastKnownLocality,
+    if (smokingHabit != null) 'smokingHabit': smokingHabit,
+    if (dietaryPreference != null) 'dietaryPreference': dietaryPreference,
+    if (sleepSchedule != null) 'sleepSchedule': sleepSchedule,
+    if (cleanlinessLevel != null) 'cleanlinessLevel': cleanlinessLevel,
+    if (guestTolerance != null) 'guestTolerance': guestTolerance,
+  };
 }
 
 class AdminUserUpdateRequest {
@@ -369,18 +379,18 @@ class AdminUserUpdateRequest {
   final String? guestTolerance;
 
   Map<String, dynamic> toJson() => {
-        if (fullName != null) 'fullName': fullName,
-        if (gender != null) 'gender': gender,
-        if (dateOfBirth != null) 'dateOfBirth': dateOfBirth,
-        if (avatarUrl != null) 'avatarUrl': avatarUrl,
-        if (occupationCategory != null) 'occupationCategory': occupationCategory,
-        if (occupationTitle != null) 'occupationTitle': occupationTitle,
-        if (bio != null) 'bio': bio,
-        if (lastKnownLocality != null) 'lastKnownLocality': lastKnownLocality,
-        if (smokingHabit != null) 'smokingHabit': smokingHabit,
-        if (dietaryPreference != null) 'dietaryPreference': dietaryPreference,
-        if (sleepSchedule != null) 'sleepSchedule': sleepSchedule,
-        if (cleanlinessLevel != null) 'cleanlinessLevel': cleanlinessLevel,
-        if (guestTolerance != null) 'guestTolerance': guestTolerance,
-      };
+    if (fullName != null) 'fullName': fullName,
+    if (gender != null) 'gender': gender,
+    if (dateOfBirth != null) 'dateOfBirth': dateOfBirth,
+    if (avatarUrl != null) 'avatarUrl': avatarUrl,
+    if (occupationCategory != null) 'occupationCategory': occupationCategory,
+    if (occupationTitle != null) 'occupationTitle': occupationTitle,
+    if (bio != null) 'bio': bio,
+    if (lastKnownLocality != null) 'lastKnownLocality': lastKnownLocality,
+    if (smokingHabit != null) 'smokingHabit': smokingHabit,
+    if (dietaryPreference != null) 'dietaryPreference': dietaryPreference,
+    if (sleepSchedule != null) 'sleepSchedule': sleepSchedule,
+    if (cleanlinessLevel != null) 'cleanlinessLevel': cleanlinessLevel,
+    if (guestTolerance != null) 'guestTolerance': guestTolerance,
+  };
 }

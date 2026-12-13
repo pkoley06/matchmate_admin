@@ -96,18 +96,15 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     }
   }
 
-  void _back() =>
-      context.canPop() ? context.pop() : context.go(Routes.users);
+  void _back() => context.canPop() ? context.pop() : context.go(Routes.users);
 
   /// Keeps the users list in step with what was changed here.
-  void _refreshList() =>
-      ref.read(usersControllerProvider.notifier).loadUsers();
+  void _refreshList() => ref.read(usersControllerProvider.notifier).loadUsers();
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Runs one account change, showing its result and any failure.
@@ -252,10 +249,7 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
       destructive: false,
     );
     if (!confirmed) return;
-    await _apply(
-      () => _repo.setSuspended(user.id, false),
-      'Suspension lifted',
-    );
+    await _apply(() => _repo.setSuspended(user.id, false), 'Suspension lifted');
   }
 
   Future<void> _toggleActive() async {
@@ -335,7 +329,10 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
           ? Center(
               child: _loading
                   ? const CircularProgressIndicator()
-                  : AdminErrorBanner(_error ?? 'User not found', onRetry: _load),
+                  : AdminErrorBanner(
+                      _error ?? 'User not found',
+                      onRetry: _load,
+                    ),
             )
           : _buildBody(context, user),
     );
@@ -345,6 +342,10 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     final photo = _buildPhotoCard(context, user);
     final profile = _buildProfileCard(user);
     final lifestyle = _buildLifestyleCard(user);
+    final activity = switch (user.activity) {
+      final a? => _buildActivityCard(a),
+      null => const SizedBox.shrink(),
+    };
     final account = _buildAccountCard(context, user);
     final rooms = _buildRoomsCard(context);
     final community = UserCommunityCard(userId: widget.userId);
@@ -359,6 +360,8 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
               profile,
               const SizedBox(height: 16),
               lifestyle,
+              const SizedBox(height: 16),
+              activity,
               const SizedBox(height: 16),
               account,
               const SizedBox(height: 16),
@@ -389,6 +392,8 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
               flex: 2,
               child: ListView(
                 children: [
+                  activity,
+                  const SizedBox(height: 16),
                   account,
                   const SizedBox(height: 16),
                   rooms,
@@ -453,9 +458,7 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
                   runSpacing: 8,
                   children: [
                     FilledButton.tonalIcon(
-                      onPressed: _uploadingPhoto || _busy
-                          ? null
-                          : _changePhoto,
+                      onPressed: _uploadingPhoto || _busy ? null : _changePhoto,
                       icon: _uploadingPhoto
                           ? const SizedBox.square(
                               dimension: 16,
@@ -522,6 +525,34 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
           AdminInfoRow('Signs in with', user.primaryAuthProvider ?? '—'),
           AdminInfoRow('Joined', formatAdminDate(user.createdAt)),
           AdminInfoRow('Last updated', formatAdminDate(user.updatedAt)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityCard(AdminUserActivity a) {
+    return AdminSectionCard(
+      title: 'Activity',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AdminInfoRow('Last seen', a.seenLabel),
+          AdminInfoRow(
+            'Push notifications',
+            a.pushEnabled ? 'Reachable' : 'Not reachable',
+          ),
+          AdminInfoRow(
+            'Looking for',
+            a.lookingForRoom
+                ? 'Yes (${humanizeEnum(a.roomFinderGoal)})'
+                : 'Not looking',
+          ),
+          AdminInfoRow('Rooms listed', '${a.rooms}'),
+          AdminInfoRow('Rooms liked', '${a.likes}'),
+          AdminInfoRow('Chats', '${a.chats}'),
+          AdminInfoRow('Messages sent', '${a.messagesSent}'),
+          AdminInfoRow('Reports against', '${a.reportsAgainst}'),
+          AdminInfoRow('Blocked by', '${a.blockedByOthers}'),
         ],
       ),
     );
@@ -599,15 +630,15 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
             '${user.accountStatus.label}'
                 '${user.disabledAt != null ? ' since ${formatAdminDate(user.disabledAt)}' : ''}',
           ),
-          AdminInfoRow('Onboarding', user.onboardingCompleted ? 'Done' : 'Not finished'),
           AdminInfoRow(
-            'Room Finder Mode',
-            switch (user.isLookingForRoom) {
-              true => 'On (looking for a room)',
-              false => 'Off',
-              null => 'Unknown',
-            },
+            'Onboarding',
+            user.onboardingCompleted ? 'Done' : 'Not finished',
           ),
+          AdminInfoRow('Room Finder Mode', switch (user.isLookingForRoom) {
+            true => 'On (looking for a room)',
+            false => 'Off',
+            null => 'Unknown',
+          }),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -800,7 +831,9 @@ class _PreferenceRow extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(child: Text(label)),
           Icon(
-            value ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+            value
+                ? Icons.notifications_active_outlined
+                : Icons.notifications_off_outlined,
             size: 18,
             color: value ? Colors.green : scheme.outline,
           ),
