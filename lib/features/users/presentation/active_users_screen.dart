@@ -125,7 +125,48 @@ class _ActiveUsersScreenState extends ConsumerState<ActiveUsersScreen> {
               icon: Icons.bolt_outlined,
               title: 'Nobody in this period',
             )
-          else
+          else ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  // Ticked: everyone; dash: some; empty: nobody.
+                  Checkbox(
+                    tristate: true,
+                    value: chosen.length == users.length
+                        ? true
+                        : chosen.isEmpty
+                        ? false
+                        : null,
+                    onChanged: (_) => setState(() {
+                      if (chosen.length == users.length) {
+                        _excluded.addAll(users.map((u) => u.id));
+                      } else {
+                        _excluded.clear();
+                      }
+                    }),
+                  ),
+                  Expanded(
+                    child: Text('${chosen.length} of ${users.length} selected'),
+                  ),
+                  TextButton(
+                    onPressed: chosen.length == users.length
+                        ? null
+                        : () => setState(_excluded.clear),
+                    child: const Text('Select all'),
+                  ),
+                  TextButton(
+                    onPressed: chosen.isEmpty
+                        ? null
+                        : () => setState(
+                            () => _excluded.addAll(users.map((u) => u.id)),
+                          ),
+                    child: const Text('Unselect all'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             for (final u in users) ...[
               AdminCard(
                 padding: const EdgeInsets.all(12),
@@ -168,6 +209,7 @@ class _ActiveUsersScreenState extends ConsumerState<ActiveUsersScreen> {
               ),
               const SizedBox(height: 8),
             ],
+          ],
           const SizedBox(height: 24),
         ],
       ),
