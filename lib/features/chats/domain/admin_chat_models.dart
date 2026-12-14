@@ -153,3 +153,32 @@ class AdminPageOf<T> {
     isLast: (j['isLast'] ?? j['last']) as bool? ?? true,
   );
 }
+
+/// The welcome message for one kind of new user.
+class AdminWelcomeTemplate {
+  const AdminWelcomeTemplate({
+    required this.role,
+    required this.content,
+    this.buttonLabel,
+    this.actionRoute,
+    this.enabled = true,
+  });
+
+  /// ROOM, MATE or OTHER.
+  final String role;
+  final String content;
+  final String? buttonLabel;
+
+  /// Empty or null means no button.
+  final String? actionRoute;
+  final bool enabled;
+
+  factory AdminWelcomeTemplate.fromJson(Map<String, dynamic> json) =>
+      AdminWelcomeTemplate(
+        role: json['role'] as String,
+        content: (json['content'] as String?) ?? '',
+        buttonLabel: json['buttonLabel'] as String?,
+        actionRoute: json['actionRoute'] as String?,
+        enabled: json['enabled'] as bool? ?? true,
+      );
+}

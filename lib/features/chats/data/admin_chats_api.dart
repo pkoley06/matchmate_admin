@@ -55,6 +55,34 @@ class AdminChatsApi {
     }
   }
 
+  Future<List<AdminWelcomeTemplate>> welcome() async {
+    try {
+      final r = await _dio.get<List<dynamic>>('$_base/welcome');
+      return (r.data ?? const [])
+          .map((e) => AdminWelcomeTemplate.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<AdminWelcomeTemplate> saveWelcome(AdminWelcomeTemplate t) async {
+    try {
+      final r = await _dio.put<Map<String, dynamic>>(
+        '$_base/welcome/${t.role}',
+        data: {
+          'content': t.content,
+          'buttonLabel': t.buttonLabel,
+          'actionRoute': t.actionRoute,
+          'enabled': t.enabled,
+        },
+      );
+      return AdminWelcomeTemplate.fromJson(r.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   /// Sends [content] as the MateEazy Team; returns how many people get it.
   Future<int> sendAsTeam({
     required String content,

@@ -9,6 +9,7 @@ import '../../announcements/presentation/widgets/user_selection_dialog.dart';
 import '../../users/domain/admin_user_models.dart';
 import '../data/admin_chats_api.dart';
 import '../domain/admin_chat_models.dart';
+import 'welcome_message_dialog.dart';
 
 String _when(DateTime? t) {
   if (t == null) return '';
@@ -50,6 +51,14 @@ class _ChatsScreenState extends State<ChatsScreen> {
             tooltip: 'Refresh',
             icon: const Icon(Icons.refresh_rounded),
             onPressed: () => _refresh.value++,
+          ),
+          OutlinedButton.icon(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => const WelcomeMessageDialog(),
+            ),
+            icon: const Icon(Icons.waving_hand_outlined, size: 18),
+            label: const Text('Welcome message'),
           ),
           FilledButton.icon(
             onPressed: () => showDialog<void>(
